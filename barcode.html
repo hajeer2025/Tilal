@@ -238,7 +238,7 @@ async function bcStart(){
  try{
   await bcLoadScannerLib();
   if(session!==bcSession)return;
-  const reader=new ZXingBrowser.BrowserMultiFormatOneDReader({delayBetweenScanAttempts:160,delayBetweenScanSuccess:500});
+  const reader=new ZXingBrowser.BrowserMultiFormatOneDReader(undefined,{delayBetweenScanAttempts:160,delayBetweenScanSuccess:500});
   const video=$('bcLiveVideo');
   const callback=(result,error,controls)=>{
    if(session!==bcSession||bcScanHandled)return;
