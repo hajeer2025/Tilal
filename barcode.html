@@ -194,7 +194,7 @@ function bcRender(){const body=$('bcRows');body.replaceChildren();const q=$('bcF
 function bcSave(){const code=$('bcCode').value.trim(),name=$('bcName').value.trim(),price=Number($('bcPrice').value),qty=Number($('bcQty').value);if(!code||!name){bcMsg('رقم الباركود واسم المنتج مطلوبان');return}if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(qty)||qty<0){bcMsg('يرجى إدخال سعر صالح وكمية صحيحة غير سالبة');return}if(bcPrevious&&bcPrevious!==code&&bcProducts[code]){bcMsg('الباركود الجديد مسجل لصنف آخر');return}const next={...bcProducts};if(bcPrevious&&bcPrevious!==code)delete next[bcPrevious];next[code]={code,name,price,qty};const prev=bcProducts;bcProducts=next;if(!bcStore()){bcProducts=prev;return}bcPrevious=code;$('bcQuery').value=code;bcRender();bcMsg('✓ تم حفظ '+name+' بنجاح على هذا الجهاز');toast('تم حفظ الصنف')}
 function bcCount(){if(!$('bcCount').value.trim()){bcMsg('أدخل الكمية الفعلية في حقل الجرد أولاً');return}const code=$('bcCode').value.trim(),qty=Number($('bcCount').value);if(!bcProducts[code]){bcMsg('احفظ الصنف أولاً قبل اعتماد الجرد');return}if(!Number.isSafeInteger(qty)||qty<0){bcMsg('الكمية الفعلية يجب أن تكون عدداً صحيحاً غير سالب');return}const old=bcProducts[code].qty;if(!confirm('تعديل كمية '+bcProducts[code].name+' من '+old+' إلى '+qty+'؟'))return;bcProducts[code].qty=qty;if(!bcStore()){bcProducts[code].qty=old;return}$('bcQty').value=qty;$('bcCount').value='';bcRender();bcMsg('✓ تم اعتماد الجرد: '+qty+' قطعة (الفرق '+(qty-old)+')')}
 function bcDelete(){const code=$('bcCode').value.trim();if(!bcProducts[code]){bcMsg('لا يوجد صنف محفوظ للحذف');return}if(!confirm('حذف الصنف '+bcProducts[code].name+' نهائياً؟'))return;const old=bcProducts[code];delete bcProducts[code];if(!bcStore()){bcProducts[code]=old;return}bcClear();bcRender();toast('تم حذف الصنف')}
-let bcScanner=null,bcScannerStarting=false,bcScanHandled=false,bcScanCount=0,bcScanNoticeTime=0,bcSession=0;
+let bcScanner=null,bcScannerStarting=false,bcScanHandled=false,bcScanCount=0,bcScanNoticeTime=0,bcSession=0,bcFastReader=null;
 function bcLoadScannerLib(){
  if(window.ZXingBrowser?.BrowserMultiFormatOneDReader)return Promise.resolve();
  if(window.bcLibraryPromise)return window.bcLibraryPromise;
@@ -222,9 +222,9 @@ function bcDecoded(value){
  const code=String(value||'').trim();
  if(bcScanHandled||!code)return;
  bcScanHandled=true;
- bcStop();
  $('bcQuery').value=code;
  bcOpen(code);
+ bcStop();
  bcMsg('✓ تمت قراءة الباركود: '+code+(bcProducts[code]?' — '+bcProducts[code].name:' — صنف جديد، أدخل بياناته واحفظه'));
  try{navigator.vibrate?.(120)}catch(e){}
 }
@@ -238,7 +238,7 @@ async function bcStart(){
  try{
   await bcLoadScannerLib();
   if(session!==bcSession)return;
-  const reader=new ZXingBrowser.BrowserMultiFormatOneDReader(undefined,{delayBetweenScanAttempts:160,delayBetweenScanSuccess:500});
+  const reader=bcFastReader||(bcFastReader=new ZXingBrowser.BrowserMultiFormatOneDReader(undefined,{delayBetweenScanAttempts:0,delayBetweenScanSuccess:0}));
   const video=$('bcLiveVideo');
   const callback=(result,error,controls)=>{
    if(session!==bcSession||bcScanHandled)return;
@@ -249,10 +249,10 @@ async function bcStart(){
     bcMsg('الكاميرا تعمل لكن لم تُقرأ الخطوط بعد. جرّب إبعاد الجهاز قليلاً وإضاءة قوية، وخلي كل الخطوط مستقيمة. أو جرّب القراءة من صورة.');
    }
   };
-  const controls=await reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}},video,callback);
+  const controls=await reader.decodeFromConstraints({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}},video,callback);
   if(session!==bcSession){try{controls.stop()}catch(e){}return}
   bcScanner=controls;bcActive=true;bcScannerStarting=false;
-  bcMsg('قارئ باركود المنتجات شغال الآن: وجه الخطوط السوداء كاملة أمام الكاميرا. لا يلزم إدخال رقم يدوياً.');
+  if(!bcScanHandled)bcMsg('الكاميرا جاهزة، وجّهها للباركود حتى تعبّي بيانات الصنف فوراً.');
  }catch(err){
   if(session!==bcSession)return;
   await bcStop();
@@ -275,6 +275,8 @@ async function bcScanPhoto(file){
  }catch(e){bcMsg('لم أتمكن من قراءة الصورة. قرّب الباركود وخلي رقمه وخطوطه كلها واضحة أو اكتب الرقم يدوياً.');}
  finally{if(url)URL.revokeObjectURL(url)}
 }
+// Preload the decoder when the page opens so opening the camera avoids a network wait.
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',()=>{bcLoadScannerLib().catch(()=>{})},{once:true})}else{bcLoadScannerLib().catch(()=>{})}
 $('bcPhoto').addEventListener('click',()=>{$('bcCameraFallback').click()});
 $('bcCameraFallback').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(file)bcScanPhoto(file)});
 $('bcFind').addEventListener('click',bcFind);$('bcQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bcFind()}});$('bcNew').addEventListener('click',bcClear);$('bcSave').addEventListener('click',bcSave);$('bcApplyCount').addEventListener('click',bcCount);$('bcDelete').addEventListener('click',bcDelete);$('bcFilter').addEventListener('input',bcRender);$('bcCamera').addEventListener('click',bcStart);$('bcStop').addEventListener('click',bcStop);window.addEventListener('pagehide',()=>{bcStop()});document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop()});bcRender();
