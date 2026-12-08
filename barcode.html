@@ -88,7 +88,7 @@
 .barcode-table thead{color:#526f60}
 @media(max-width:540px){.barcode-form{grid-template-columns:1fr}.barcode-form .full{grid-column:1}.barcode-lookup{grid-template-columns:1fr}.barcode-lookup button{width:100%}}
 @media print{#barcodePanel{display:none!important}}
-</style></head><body><div class="app"><noscript><div style='padding:14px;margin:14px 0;background:#fff0e2;color:#713c0a;border-radius:12px;border:1px solid #ebc19f'>تنبيه: معاينة الملفات لا تشغّل البرنامج كاملًا. افتح ملف HTML في Safari أو Chrome، وإلا لن تعمل الإضافة والحسابات والحفظ.</div></noscript>
+.bc-workflow{margin:15px 0;padding:13px;border:1px solid #dce9e2;border-radius:15px;background:#f5faf7}.bc-workflow h3{margin:0 0 12px}.bc-mode,.bc-work-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.bc-mode .selected{background:#0b725a!important;color:white!important}.bc-work-controls{display:flex;flex-wrap:wrap;align-items:end;gap:9px;margin:12px 0}.bc-work-controls .field{flex:1;min-width:120px}.bc-pick{background:#e4f2ea;padding:11px;border-radius:10px;display:flex;flex-direction:column;gap:5px}.bc-pick span,#bcWorkSummary{color:#45675a;font-size:12px}.bc-workflow .barcode-table{min-width:420px}.bc-workflow .scroll-table{overflow-x:auto}.bc-workflow [hidden]{display:none!important}</style></head><body><div class="app"><noscript><div style='padding:14px;margin:14px 0;background:#fff0e2;color:#713c0a;border-radius:12px;border:1px solid #ebc19f'>تنبيه: معاينة الملفات لا تشغّل البرنامج كاملًا. افتح ملف HTML في Safari أو Chrome، وإلا لن تعمل الإضافة والحسابات والحفظ.</div></noscript>
 <div id="runtimeNotice" role="alert" style="background:#fff1db;border:2px solid #d8983b;border-radius:13px;padding:13px 15px;color:#633c06;font-weight:700;line-height:1.9;margin:0 0 12px">⚠ الملف مفتوح في وضع لا يشغّل الأزرار. افتح البرنامج كصفحة ويب في Safari أو Chrome، وليس في معاينة تطبيق الملفات أو واتساب. لا تدخل بيانات قبل اختفاء هذا التنبيه.</div>
 <header class="hero"><div class="hero-top"><div><div class="tiny">نظام الجرد اليومي • حفظ محلي على الجهاز</div><h1>ميني ماركت تلال القدس</h1><p>الأرصدة • سحوبات الموزعين • أجور الموظفين • المصاريف</p></div><div aria-hidden="true" class="shop-icon">🏪</div><div aria-hidden="true" class="jerusalem-art"><svg viewbox="0 0 750 250" xmlns="http://www.w3.org/2000/svg"><g fill="#e7cb87" opacity=".22"><path d="M0 177h44v-38h26v23h35v-57h16v-18h19v18h13v71h26v-26h33v-17h19v42h45v-57h17v-14h12v-10h8v10h11v14h17v57h47v-34h32v-25h14v-18h10v18h13v59h29v-19h23v-31h26v50h21v-44h19v-13h9v-21h8v21h11v13h15v44h20v-28h35v-44h20v17h25v27h34v-60h13v-15h10v15h13v60h24v-25h31v25h34v62H0Z"></path><path d="M278 129c0-44 42-76 77-83 36 8 77 39 77 83v48H278Z"></path><path d="M346 46V25h16v21zM353 25V8h3v17"></path><path d="M0 180h750v70H0z" opacity=".35"></path></g><g fill="none" opacity=".36" stroke="#e7cb87" stroke-width="2"><path d="M286 126h137M314 89q40-48 81 0"></path><path d="M275 178h162"></path></g></svg></div></div></header>
 <div class="top-controls no-print"><div class="date-wrap"><label for="day">تاريخ الجرد</label><input id="day" type="date"/></div><div class="actions"><button class="btn main" id="saveBtn" type="button">💾 حفظ الآن</button><button class="btn" id="printBtn" type="button">🖨 طباعة</button><button class="btn" id="excelBtn" type="button">📊 Excel / CSV</button><button class="btn soft" id="quickBackupBtn" type="button">⬇ نسخة احتياطية</button><button class="btn" id="clearBtn" type="button">جرد جديد / تفريغ</button></div></div>
@@ -98,7 +98,17 @@
 <div class="barcode-lookup"><div class="field"><label for="bcQuery">رقم الباركود</label><input id="bcQuery" inputmode="numeric" autocomplete="off" placeholder="امسح الباركود أو اكتب الرقم" /></div><button class="btn main" id="bcFind" type="button">بحث عن الصنف</button></div>
 <div class="barcode-actions"><button class="btn soft" id="bcCamera" type="button">📷 تشغيل الكاميرا</button><button class="btn" id="bcStop" type="button" hidden>إيقاف الكاميرا</button><button class="btn" id="bcNew" type="button">＋ صنف جديد</button></div>
 <div class="barcode-reader" id="bcReader" hidden><div id="bcScannerHost"><video id="bcLiveVideo" autoplay muted playsinline webkit-playsinline></video></div></div><div class="barcode-actions"><button type="button" class="btn soft" id="bcPhoto">📸 قراءة من صورة الباركود</button></div><input id="bcCameraFallback" type="file" accept="image/*" capture="environment" style="display:none" aria-label="تصوير باركود"/>
-<div class="barcode-status" id="bcMessage" role="status">الكاميرا تتطلب HTTPS وإذن الوصول. إذا لم يدعم هاتفك المسح التلقائي، يمكنك إدخال الرقم يدوياً.</div>
+<div class="barcode-status" id="bcMessage" role="status">الكاميرا تتطلب HTTPS وإذن الوصول. إذا لم يدعم هاتفك المسح التلقائي، يمكنك إدخال الرقم يدوياً.</div><section class="bc-workflow">
+<h3>⚡ عمليات الباركود السريعة</h3>
+<div class="bc-mode"><button type="button" class="btn soft" id="bcModeLook">استعلام</button><button type="button" class="btn soft" id="bcModeCount">📋 جرد سريع</button><button type="button" class="btn soft" id="bcModeReceive">🚚 استلام موزع</button></div>
+<div id="bcWorkflow" hidden>
+<div id="bcSupplierArea" class="field" hidden><label for="bcSupplier">اسم الموزع</label><input id="bcSupplier" list="bcSupplierNames" placeholder="اسم الموزع" maxlength="120" /><datalist id="bcSupplierNames"></datalist><label for="bcInvoice">رقم فاتورة الموزع (اختياري)</label><input id="bcInvoice" maxlength="60" placeholder="رقم الفاتورة" /></div>
+<div class="bc-pick"><strong id="bcPicked">امسح الباركود لاختيار صنف</strong><span id="bcStockInfo"></span></div>
+<div class="bc-work-controls"><div class="field"><label for="bcWorkQty" id="bcQtyLabel">الكمية الفعلية</label><input id="bcWorkQty" type="number" inputmode="numeric" min="0" step="1" placeholder="أدخل عدد القطع" /></div><div class="field" id="bcCostWrap" hidden><label for="bcWorkCost">سعر الشراء (اختياري)</label><input id="bcWorkCost" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.000" /></div><button class="btn main" id="bcWorkAdd" type="button">إضافة إلى المسودة</button></div>
+<div class="barcode-status" id="bcWorkflowMsg">المسودة محفوظة على هذا الجهاز، والمخزون لا يتغير إلا بعد الاعتماد.</div>
+<div class="scroll-table"><table class="barcode-table"><thead><tr><th>الصنف</th><th>الرصيد الحالي</th><th>الكمية</th><th>الفرق/بعد الاستلام</th><th>حذف</th></tr></thead><tbody id="bcWorkRows"></tbody></table></div>
+<div class="bc-work-actions"><button class="btn main" id="bcWorkApprove" type="button">✅ اعتماد العملية</button><button class="btn" id="bcWorkClear" type="button">مسح المسودة</button><span id="bcWorkSummary"></span></div>
+</div></section>
 <div class="barcode-form"><div class="field full"><label for="bcName">اسم المنتج</label><input id="bcName" maxlength="120" placeholder="اسم الصنف" /></div><div class="field"><label for="bcCode">الباركود</label><input id="bcCode" inputmode="numeric" maxlength="80" placeholder="رقم الباركود" /></div><div class="field"><label for="bcPrice">سعر البيع (د.أ)</label><input id="bcPrice" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.000" /></div><div class="field"><label for="bcQty">الكمية الحالية</label><input id="bcQty" type="number" inputmode="numeric" min="0" step="1" placeholder="0" /></div><div class="field"><label for="bcCount">الجرد الفعلي (اختياري)</label><input id="bcCount" type="number" inputmode="numeric" min="0" step="1" placeholder="كمية الجرد الجديدة" /></div><div class="full barcode-actions"><button class="btn main" id="bcSave" type="button">💾 حفظ الصنف</button><button class="btn" id="bcApplyCount" type="button">اعتماد كمية الجرد</button><button class="btn danger" id="bcDelete" type="button">حذف الصنف</button></div></div>
 <div class="section-head" style="margin-top:20px"><h2>الأصناف المسجلة</h2><small id="bcTotal">0 صنف</small></div><div class="field"><label for="bcFilter">بحث بالاسم أو الباركود</label><input id="bcFilter" placeholder="اكتب اسم الصنف أو رقم الباركود" /></div>
 <div class="scroll-table"><table class="barcode-table"><thead><tr><th>المنتج</th><th>الباركود</th><th>السعر</th><th>الكمية</th><th>فتح</th></tr></thead><tbody id="bcRows"></tbody></table></div>
@@ -144,7 +154,7 @@ function csv(v){return '"'+String(v??'').replaceAll('"','""')+'"'}
 function dayRows(dt,r){let t=getTotals(r),rows=[['ميني ماركت تلال القدس','الجرد اليومي'],['التاريخ',dt],['البند','دينار أردني']];r.names.forEach((name,i)=>rows.push(['سحب موزع: '+name,r.distributors[i]??'']));for(let[k,label]of BF)rows.push([label,r.balances[k]??'']);(r.employees||[]).forEach(x=>rows.push(['أجرة موظف: '+x.name+' ('+(x.shift==='evening'?'مسائي':'صباحي')+')',x.amount]));r.expenses.forEach(x=>rows.push(['مصروف: '+x.name,x.amount]));rows.push(['مجموع سحوبات الموزعين',t.dist],['مجموع الأجور',t.wages],['مجموع المصاريف',t.expenses],['مجموع الأرصدة',t.bal],['الفرق الحسابي (ليس الربح)',t.net],['ملاحظات',r.notes]);return rows}
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000)}
 function exportCsv(rows,name){download(new Blob(['\ufeff'+rows.map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),name)}
-function backup(){let copy={version:3,store:'ميني ماركت تلال القدس',exportedAt:new Date().toISOString(),products:readCatalog(),globalNames:[...globalNames],days:{...days,[currentDate]:JSON.parse(JSON.stringify(draft))}};download(new Blob([JSON.stringify(copy,null,2)],{type:'application/json;charset=utf-8'}),'Tilal_AlQuds_Backup_'+dateNow()+'.json');toast('تم تجهيز النسخة الاحتياطية، احفظها بمكان آمن')}
+function backup(){let copy={version:4,store:'ميني ماركت تلال القدس',exportedAt:new Date().toISOString(),products:readCatalog(),barcodeSessions:bcSessions,globalNames:[...globalNames],days:{...days,[currentDate]:JSON.parse(JSON.stringify(draft))}};download(new Blob([JSON.stringify(copy,null,2)],{type:'application/json;charset=utf-8'}),'Tilal_AlQuds_Backup_'+dateNow()+'.json');toast('تم تجهيز النسخة الاحتياطية، احفظها بمكان آمن')}
 $('addDistBtn').addEventListener('click',()=>{draft.names.push('موزع جديد '+(draft.names.length+1));draft.distributors.push('');globalNames=[...draft.names];renderList('distributors',draft.names,false);modified();let inputs=$('distributors').querySelectorAll('input.name');inputs[inputs.length-1]?.focus()});
 $('addEmployeeBtn').addEventListener('click',()=>{draft.employees.push({name:'',shift:'morning',amount:''});renderEmployees();modified();$('wages').querySelectorAll('.employee-name input')[draft.employees.length-1]?.focus()});
 $('addExpenseBtn').addEventListener('click',()=>{draft.expenses.push({name:'مصروف جديد',amount:''});renderList('expenses',draft.expenses,true);modified();let inputs=$('expenses').querySelectorAll('input.name');inputs[inputs.length-1]?.focus()});
@@ -153,7 +163,7 @@ $('day').addEventListener('change',e=>navigate(e.target.value));$('saveBtn').add
 $('clearBtn').addEventListener('click',()=>{if(!confirm('تفريغ قيم اليوم الحالي؟ سيتم حفظ القيم الفارغة بدل البيانات الحالية، ويمكنك أخذ نسخة احتياطية أولًا.'))return;draft={...emptyDay(draft.names),names:[...draft.names]};renderList('distributors',draft.names,false);renderList('expenses',draft.expenses,true);renderFixed('balances',BF,draft.balances);renderEmployees();$('notes').value='';modified();toast('تم تفريغ جرد التاريخ المحدد')});
 $('quickBackupBtn').addEventListener('click',backup);$('backupBtn').addEventListener('click',backup);$('restoreBtn').addEventListener('click',()=>$('restoreFile').click());$('allExportBtn').addEventListener('click',()=>{let rows=[['ميني ماركت تلال القدس','سجل كل الأيام']];let combined={...days,[currentDate]:draft};for(let dt of Object.keys(combined).sort()){rows.push([], ...dayRows(dt,combined[dt]))}exportCsv(rows,'Tilal_AlQuds_All_Days.csv');toast('تم تجهيز كشف جميع الأيام')});
 $('deleteBtn').addEventListener('click',()=>{if(!days[currentDate]){toast('لا يوجد سجل محفوظ لهذا اليوم');return}if(!confirm('حذف بيانات '+currentDate+' نهائيًا من هذا الجهاز؟ خذ نسخة احتياطية قبل الحذف.'))return;let clone={...days};delete clone[currentDate];let ok=storageWrite(NEW,JSON.stringify({version:3,store:'ميني ماركت تلال القدس',globalNames,days:clone}));if(!ok){status(false);toast('فشل حذف السجل من التخزين');return}days=clone;load(currentDate);status(true);toast('تم حذف اليوم')});
-$('restoreFile').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{if(file.size>15*1024*1024)throw Error('الملف كبير جدًا');let data=JSON.parse(await file.text());if(data.store!=='ميني ماركت تلال القدس'||!data.days||typeof data.days!=='object'||Array.isArray(data.days))throw Error('هذا ليس ملف نسخة احتياطية صالحًا');let entries=Object.entries(data.days);if(entries.some(([dt,r])=>!validDate(dt)||!r||typeof r!=='object'||!Array.isArray(r.names)||!Array.isArray(r.distributors)))throw Error('بعض السجلات غير صالحة');if(!confirm('استرجاع '+entries.length+' يوم؟ سيتم دمج التواريخ، وأي تاريخ متكرر سيتم استبداله من النسخة.'))return;let merged={...days};for(let[dt,r]of entries)merged[dt]=normalizeDay(r,globalNames);let names=Array.isArray(data.globalNames)?data.globalNames.map(String):Array.isArray(data.names)?data.names.map(String):globalNames;let ok=storageWrite(NEW,JSON.stringify({version:3,store:'ميني ماركت تلال القدس',globalNames:names,days:merged}));if(!ok)throw Error('المتصفح منع الحفظ؛ لم تتغير البيانات');days=merged;globalNames=names;if(data.products&&typeof data.products==='object')restoreCatalog(data.products);load(currentDate);status(true);toast('تم استرجاع '+entries.length+' يوم بنجاح')}catch(err){alert('تعذر الاسترجاع: '+err.message)}finally{e.target.value=''}});
+$('restoreFile').addEventListener('change',async e=>{let file=e.target.files?.[0];if(!file)return;try{if(file.size>15*1024*1024)throw Error('الملف كبير جدًا');let data=JSON.parse(await file.text());if(data.store!=='ميني ماركت تلال القدس'||!data.days||typeof data.days!=='object'||Array.isArray(data.days))throw Error('هذا ليس ملف نسخة احتياطية صالحًا');let entries=Object.entries(data.days);if(entries.some(([dt,r])=>!validDate(dt)||!r||typeof r!=='object'||!Array.isArray(r.names)||!Array.isArray(r.distributors)))throw Error('بعض السجلات غير صالحة');if(!confirm('استرجاع '+entries.length+' يوم؟ سيتم دمج التواريخ، وأي تاريخ متكرر سيتم استبداله من النسخة.'))return;let merged={...days};for(let[dt,r]of entries)merged[dt]=normalizeDay(r,globalNames);let names=Array.isArray(data.globalNames)?data.globalNames.map(String):Array.isArray(data.names)?data.names.map(String):globalNames;let ok=storageWrite(NEW,JSON.stringify({version:3,store:'ميني ماركت تلال القدس',globalNames:names,days:merged}));if(!ok)throw Error('المتصفح منع الحفظ؛ لم تتغير البيانات');days=merged;globalNames=names;if(data.products&&typeof data.products==='object')restoreCatalog(data.products);if(data.barcodeSessions&&typeof data.barcodeSessions==='object'&&!Array.isArray(data.barcodeSessions)){bcSessions=data.barcodeSessions;bcWorkSave();bcMode(['look','count','receive'].includes(bcSessions.mode)?bcSessions.mode:'look')}load(currentDate);status(true);toast('تم استرجاع '+entries.length+' يوم بنجاح')}catch(err){alert('تعذر الاسترجاع: '+err.message)}finally{e.target.value=''}});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 
 function openTab(id,scroll=false){
@@ -189,11 +199,148 @@ function restoreCatalog(products){const next={};for(const [code,item]of Object.e
 function bcClear(){bcPrevious='';for(const id of ['bcName','bcCode','bcPrice','bcQty','bcCount'])$(id).value='';$('bcQuery').value='';bcMsg('أدخل بيانات الصنف الجديد، ثم اضغط حفظ الصنف.')}
 function bcOpen(code){const v=bcProducts[code];if(!v){bcPrevious='';$('bcCode').value=code;$('bcName').value='';$('bcPrice').value='';$('bcQty').value='';$('bcCount').value='';bcMsg('هذا الباركود غير مسجل. أدخل الاسم والسعر والكمية ثم احفظ.');return}
 bcPrevious=code;$('bcQuery').value=code;$('bcCode').value=code;$('bcName').value=v.name;$('bcPrice').value=v.price.toFixed(3);$('bcQty').value=v.qty;$('bcCount').value='';bcMsg('تم العثور على '+v.name+'، الكمية الحالية: '+v.qty)}
-function bcFind(){const code=$('bcQuery').value.trim();if(!code){bcMsg('اكتب رقم الباركود أو امسحه أولاً');return}bcOpen(code)}
+function bcFind(){const code=$('bcQuery').value.trim();if(!code){bcMsg('اكتب رقم الباركود أو امسحه أولاً');return}bcOpen(code);if(bcSessions.mode!=='look')bcWorkSelect(code)}
 function bcRender(){const body=$('bcRows');body.replaceChildren();const q=$('bcFilter').value.trim().toLowerCase();const all=Object.values(bcProducts).sort((a,b)=>a.name.localeCompare(b.name,'ar'));$('bcTotal').textContent=all.length+' صنف';let rows=all.filter(x=>!q||x.code.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)).slice(0,500);if(!rows.length){let tr=el('tr','',body),td=el('td','',tr,'لا توجد أصناف مطابقة');td.colSpan=5;return}for(const p of rows){let tr=el('tr','',body);for(const v of [p.name,p.code,fmt(p.price),String(p.qty)])el('td','',tr,v);let td=el('td','',tr),btn=el('button','btn',td,'فتح');btn.type='button';btn.addEventListener('click',()=>{bcOpen(p.code);$('bcName').scrollIntoView({behavior:'smooth',block:'center'})})}}
 function bcSave(){const code=$('bcCode').value.trim(),name=$('bcName').value.trim(),price=Number($('bcPrice').value),qty=Number($('bcQty').value);if(!code||!name){bcMsg('رقم الباركود واسم المنتج مطلوبان');return}if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(qty)||qty<0){bcMsg('يرجى إدخال سعر صالح وكمية صحيحة غير سالبة');return}if(bcPrevious&&bcPrevious!==code&&bcProducts[code]){bcMsg('الباركود الجديد مسجل لصنف آخر');return}const next={...bcProducts};if(bcPrevious&&bcPrevious!==code)delete next[bcPrevious];next[code]={code,name,price,qty};const prev=bcProducts;bcProducts=next;if(!bcStore()){bcProducts=prev;return}bcPrevious=code;$('bcQuery').value=code;bcRender();bcMsg('✓ تم حفظ '+name+' بنجاح على هذا الجهاز');toast('تم حفظ الصنف')}
 function bcCount(){if(!$('bcCount').value.trim()){bcMsg('أدخل الكمية الفعلية في حقل الجرد أولاً');return}const code=$('bcCode').value.trim(),qty=Number($('bcCount').value);if(!bcProducts[code]){bcMsg('احفظ الصنف أولاً قبل اعتماد الجرد');return}if(!Number.isSafeInteger(qty)||qty<0){bcMsg('الكمية الفعلية يجب أن تكون عدداً صحيحاً غير سالب');return}const old=bcProducts[code].qty;if(!confirm('تعديل كمية '+bcProducts[code].name+' من '+old+' إلى '+qty+'؟'))return;bcProducts[code].qty=qty;if(!bcStore()){bcProducts[code].qty=old;return}$('bcQty').value=qty;$('bcCount').value='';bcRender();bcMsg('✓ تم اعتماد الجرد: '+qty+' قطعة (الفرق '+(qty-old)+')')}
 function bcDelete(){const code=$('bcCode').value.trim();if(!bcProducts[code]){bcMsg('لا يوجد صنف محفوظ للحذف');return}if(!confirm('حذف الصنف '+bcProducts[code].name+' نهائياً؟'))return;const old=bcProducts[code];delete bcProducts[code];if(!bcStore()){bcProducts[code]=old;return}bcClear();bcRender();toast('تم حذف الصنف')}
+
+const BC_DRAFT_KEY='tilal_quds_barcode_sessions_v2';
+let bcSessions=safeJson(storageRead(BC_DRAFT_KEY),null);
+if(!bcSessions||typeof bcSessions!=='object'||Array.isArray(bcSessions))bcSessions={mode:'look',count:{items:{}},receive:{items:{},supplier:'',invoice:''},history:[]};
+if(!bcSessions.count||typeof bcSessions.count!=='object')bcSessions.count={items:{}};
+if(!bcSessions.receive||typeof bcSessions.receive!=='object')bcSessions.receive={items:{},supplier:'',invoice:''};
+if(!bcSessions.count.items||typeof bcSessions.count.items!=='object')bcSessions.count.items={};
+if(!bcSessions.receive.items||typeof bcSessions.receive.items!=='object')bcSessions.receive.items={};
+if(!Array.isArray(bcSessions.history))bcSessions.history=[];
+bcSessions.mode=['look','count','receive'].includes(bcSessions.mode)?bcSessions.mode:'look';
+let bcAwaitQty=false,bcWorkCode='',bcScanLast='',bcScanAt=0,bcAudio=null;
+function bcWorkSave(){if(!storageWrite(BC_DRAFT_KEY,JSON.stringify(bcSessions))){bcMsg('تعذر حفظ المسودة: افحص مساحة تخزين الهاتف');return false}return true}
+function bcNotice(text){$('bcWorkflowMsg').textContent=text}
+function bcBeep(ok=true){
+ try{if(!bcAudio)bcAudio=new (window.AudioContext||window.webkitAudioContext)();if(bcAudio.state==='suspended')bcAudio.resume().catch(()=>{});
+ const osc=bcAudio.createOscillator(),gain=bcAudio.createGain(),now=bcAudio.currentTime;osc.type='sine';osc.frequency.value=ok?980:280;
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.07,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.11);
+ osc.connect(gain);gain.connect(bcAudio.destination);osc.start(now);osc.stop(now+.12);
+ }catch(e){}
+ try{navigator.vibrate?.(ok?65:[60,50,60])}catch(e){}
+}
+function bcMode(mode){
+ if(!['look','count','receive'].includes(mode))return;
+ bcSessions.mode=mode;bcAwaitQty=false;bcWorkCode='';bcWorkSave();
+ $('bcWorkflow').hidden=mode==='look';$('bcSupplierArea').hidden=mode!=='receive';$('bcCostWrap').hidden=mode!=='receive';
+ $('bcQtyLabel').textContent=mode==='count'?'الكمية الفعلية':'الكمية المستلمة';
+ $('bcWorkAdd').textContent=mode==='count'?'إضافة إلى الجرد':'إضافة إلى سند الاستلام';
+ $('bcWorkApprove').textContent=mode==='count'?'✅ اعتماد الجرد وتعديل المخزون':'✅ اعتماد سند الاستلام';
+ for(const [button,m] of [['bcModeLook','look'],['bcModeCount','count'],['bcModeReceive','receive']])$(''+button).classList.toggle('selected',mode===m);
+ $('bcSupplierNames').replaceChildren();
+ for(const n of [...new Set([...(Array.isArray(globalNames)?globalNames:[]),...(Array.isArray(draft.names)?draft.names:[])])]){let op=document.createElement('option');op.value=String(n);$('bcSupplierNames').appendChild(op)}
+ $('bcSupplier').value=bcSessions.receive.supplier||'';$('bcInvoice').value=bcSessions.receive.invoice||'';
+ $('bcWorkQty').value='';$('bcWorkCost').value='';$('bcPicked').textContent='امسح الباركود لاختيار صنف';$('bcStockInfo').textContent='';
+ bcWorkRender();
+ bcNotice(mode==='look'?'استعلام عن المنتجات':mode==='count'?'جرد سريع: مسح واحد ثم إدخال الكمية الفعلية، والتعديل عند اعتماد الجرد فقط':'استلام: مسح المنتج ثم إدخال الكمية، وتزيد الأرصدة بعد اعتماد السند فقط');
+}
+function bcWorkSelect(code){
+ if(bcSessions.mode==='look')return;
+ const product=bcProducts[code];
+ if(!product){bcBeep(false);bcNotice('الباركود غير مسجل: احفظ بيانات الصنف أولاً من نموذج الأصناف بالأسفل');return}
+ bcWorkCode=code;bcAwaitQty=true;
+ $('bcPicked').textContent=product.name;
+ $('bcStockInfo').textContent='الرصيد الحالي: '+product.qty+' | باركود: '+code;
+ const row=bcSessions[bcSessions.mode].items[code];
+ $('bcWorkQty').value=row?String(row.qty):'';
+ $('bcWorkCost').value=row&&row.cost!==null?String(row.cost):'';
+ bcNotice('أدخل الكمية لهذا الصنف، ثم اضغط إضافة إلى المسودة. الكاميرا تبقى مفتوحة.');
+}
+function bcWorkAdd(){
+ const mode=bcSessions.mode,code=bcWorkCode,product=bcProducts[code];
+ if(!['count','receive'].includes(mode)||!product){bcNotice('امسح صنفاً مسجلاً أولاً');return}
+ const raw=$('bcWorkQty').value.trim(),qty=Number(raw);
+ if(!raw||!Number.isSafeInteger(qty)||qty<0||(mode==='receive'&&qty===0)){bcNotice('أدخل كمية صحيحة'+(mode==='receive'?' أكبر من صفر':''));return}
+ const costRaw=$('bcWorkCost').value.trim(),cost=costRaw===''?null:Number(costRaw);
+ if(mode==='receive'&&(cost!==null&&(!Number.isFinite(cost)||cost<0))){bcNotice('سعر الشراء غير صالح');return}
+ const items=bcSessions[mode].items;
+ const old=items[code];items[code]={code,qty,cost:mode==='receive'?cost:null,base:old?old.base:product.qty,name:product.name};
+ if(!bcWorkSave()){if(old)items[code]=old;else delete items[code];return}
+ bcAwaitQty=false;bcWorkCode='';$('bcWorkQty').value='';$('bcWorkCost').value='';
+ $('bcPicked').textContent='تمت الإضافة ✓ | امسح الصنف التالي';$('bcStockInfo').textContent='';
+ bcNotice('تم حفظ '+product.name+' في المسودة. يمكنك مسح المنتج التالي الآن.');bcWorkRender();
+}
+function bcWorkRender(){
+ const mode=bcSessions.mode,body=$('bcWorkRows');body.replaceChildren();
+ if(mode==='look')return;
+ const items=bcSessions[mode].items;let total=0;
+ for(const [code,row] of Object.entries(items)){
+  if(!row||!bcProducts[code])continue;
+  const product=bcProducts[code];total+=Number(row.qty)||0;
+  const tr=document.createElement('tr');
+  for(const val of [product.name,product.qty,row.qty,mode==='count'?(row.qty-product.qty):(product.qty+row.qty)]){const td=document.createElement('td');td.textContent=String(val);tr.appendChild(td)}
+  const td=document.createElement('td'),btn=document.createElement('button');btn.className='btn';btn.type='button';btn.textContent='✕';
+  btn.onclick=()=>{const prev=items[code];delete items[code];if(!bcWorkSave()){items[code]=prev;return}bcWorkRender()};
+  td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ }
+ const c=Object.keys(items).length;$('bcWorkSummary').textContent=c+' صنف | '+total+' قطعة';
+ if(!body.children.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='المسودة فارغة';tr.appendChild(td);body.appendChild(tr)}
+}
+function bcWorkClear(){
+ const mode=bcSessions.mode;if(!['count','receive'].includes(mode))return;
+ if(!confirm('إلغاء مسودة '+(mode==='count'?'الجرد':'الاستلام')+'؟ لن تتغير أرصدة المخزون.'))return;
+ bcSessions[mode].items={};if(mode==='receive'){bcSessions.receive.supplier='';bcSessions.receive.invoice=''}
+ if(!bcWorkSave())return;bcMode(mode);
+}
+function bcWorkApprove(){
+ const mode=bcSessions.mode;if(!['count','receive'].includes(mode))return;
+ const rows=Object.values(bcSessions[mode].items);
+ if(!rows.length){bcNotice('المسودة فارغة');return}
+ if(mode==='receive'){bcSessions.receive.supplier=$('bcSupplier').value.trim();bcSessions.receive.invoice=$('bcInvoice').value.trim();if(!bcSessions.receive.supplier){bcNotice('أدخل اسم الموزع أولاً');return}}
+ for(const row of rows){
+  const p=bcProducts[row.code];if(!p){bcNotice('صنف غير موجود: '+row.code);return}
+  if(!Number.isSafeInteger(row.qty)||row.qty<0||(mode==='receive'&&row.qty===0)){bcNotice('كمية غير صحيحة: '+p.name);return}
+  if(mode==='count'&&row.base!==p.qty){bcNotice('تغيّر رصيد '+p.name+' منذ إضافته. أعد قراءة الصنف ومراجعة الكمية قبل الاعتماد.');return}
+  if(mode==='receive'&&p.qty+row.qty>Number.MAX_SAFE_INTEGER){bcNotice('الكمية تتجاوز الحد المسموح');return}
+ }
+ if(!confirm('اعتماد '+rows.length+' صنف وتحديث رصيد المخزون الآن؟ لا يمكن اعتماد نفس المسودة مرتين.'))return;
+ const original=bcProducts;
+ const next={...bcProducts};
+ for(const row of rows){const p=next[row.code];next[row.code]={...p,qty:mode==='count'?row.qty:p.qty+row.qty}}
+ const record={id:Date.now()+'-'+Math.random().toString(36).slice(2,9),type:mode,time:new Date().toISOString(),supplier:mode==='receive'?bcSessions.receive.supplier:'',invoice:mode==='receive'?bcSessions.receive.invoice:'',items:rows.map(r=>({...r}))};
+ // Save committed history and new stock in one localStorage record for recovery.
+ const txnKey='tilal_quds_barcode_pending_v2';
+ const oldSession=JSON.stringify(bcSessions);
+ const pending={record,previous:original,next,previousSessions:oldSession};
+ if(!storageWrite(txnKey,JSON.stringify(pending))){bcNotice('فشل تسجيل العملية. لم يتغير المخزون');return}
+ if(!storageWrite(BC_KEY,JSON.stringify(next))){storageWrite(txnKey,'');bcNotice('تعذر حفظ المخزون، لم تتم العملية');return}
+ bcProducts=next;
+ bcSessions.history.unshift(record);bcSessions.history=bcSessions.history.slice(0,500);
+ bcSessions[mode].items={};if(mode==='receive')bcSessions.receive={items:{},supplier:'',invoice:''};
+ if(!bcWorkSave()){
+  storageWrite(BC_KEY,JSON.stringify(original));bcProducts=original;bcSessions=JSON.parse(oldSession);storageWrite(txnKey,'');
+  bcNotice('فشل إتمام الاعتماد، حاول بعد توفير مساحة تخزين');return;
+ }
+ storageWrite(txnKey,'');bcWorkCode='';bcAwaitQty=false;
+ bcMode(mode);bcRender();bcBeep(true);bcNotice('✓ تم اعتماد '+rows.length+' صنف وتحديث المخزون بنجاح، وحفظ سجل الحركة');
+}
+function bcRecoverPending(){
+ const txn=safeJson(storageRead('tilal_quds_barcode_pending_v2'),null);
+ if(!txn||!txn.record||!txn.next)return;
+ // Pending transactions are rolled back on reload to avoid double posting.
+ if(txn.previous&&storageWrite(BC_KEY,JSON.stringify(txn.previous))){
+  bcProducts=readCatalog();
+  if(txn.previousSessions&&storageWrite(BC_DRAFT_KEY,txn.previousSessions))bcSessions=JSON.parse(txn.previousSessions);
+  storageWrite('tilal_quds_barcode_pending_v2','');
+ }
+}
+bcRecoverPending();
+$('bcModeLook').addEventListener('click',()=>bcMode('look'));
+$('bcModeCount').addEventListener('click',()=>bcMode('count'));
+$('bcModeReceive').addEventListener('click',()=>bcMode('receive'));
+$('bcWorkAdd').addEventListener('click',bcWorkAdd);
+$('bcWorkApprove').addEventListener('click',bcWorkApprove);
+$('bcWorkClear').addEventListener('click',bcWorkClear);
+$('bcSupplier').addEventListener('input',e=>{bcSessions.receive.supplier=e.target.value;bcWorkSave()});
+$('bcInvoice').addEventListener('input',e=>{bcSessions.receive.invoice=e.target.value;bcWorkSave()});
+bcMode(bcSessions.mode);
+
 let bcScanner=null,bcScannerStarting=false,bcScanHandled=false,bcScanCount=0,bcScanNoticeTime=0,bcSession=0,bcFastReader=null;
 function bcLoadScannerLib(){
  if(window.ZXingBrowser?.BrowserMultiFormatOneDReader)return Promise.resolve();
@@ -221,12 +368,20 @@ async function bcStop(){
 function bcDecoded(value){
  const code=String(value||'').trim();
  if(bcScanHandled||!code)return;
+ if(bcSessions.mode!=='look'){
+  if(bcAwaitQty)return;
+  bcScanHandled=false;
+  if(code===bcScanLast&&Date.now()-bcScanAt<1700)return;
+  bcScanLast=code;bcScanAt=Date.now();
+  $('bcQuery').value=code;bcOpen(code);bcWorkSelect(code);bcBeep(!!bcProducts[code]);
+  return;
+ }
  bcScanHandled=true;
  $('bcQuery').value=code;
  bcOpen(code);
  bcStop();
  bcMsg('✓ تمت قراءة الباركود: '+code+(bcProducts[code]?' — '+bcProducts[code].name:' — صنف جديد، أدخل بياناته واحفظه'));
- try{navigator.vibrate?.(120)}catch(e){}
+ bcBeep(!!bcProducts[code]);
 }
 async function bcStart(){
  if(bcActive||bcScannerStarting)return;
