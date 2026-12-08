@@ -323,7 +323,12 @@ function bcWorkApprove(){
 function bcRecoverPending(){
  const txn=safeJson(storageRead('tilal_quds_barcode_pending_v2'),null);
  if(!txn||!txn.record||!txn.next)return;
- // Pending transactions are rolled back on reload to avoid double posting.
+ // If history already contains this operation, it was committed; never undo it.
+ if(bcSessions.history.some(h=>h&&h.id===txn.record.id)){
+  storageWrite('tilal_quds_barcode_pending_v2','');
+  return;
+ }
+ // Incomplete operation: restore draft and original stock before allowing another approval.
  if(txn.previous&&storageWrite(BC_KEY,JSON.stringify(txn.previous))){
   bcProducts=readCatalog();
   if(txn.previousSessions&&storageWrite(BC_DRAFT_KEY,txn.previousSessions))bcSessions=JSON.parse(txn.previousSessions);
