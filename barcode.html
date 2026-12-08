@@ -75,7 +75,7 @@
 .barcode-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .barcode-lookup{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .barcode-reader{width:100%;max-width:460px;background:#11251e;border-radius:14px;overflow:hidden;margin:12px 0;position:relative}
-.barcode-reader video{width:100%;max-height:310px;object-fit:cover;display:block}
+.barcode-reader video{width:100%;max-height:310px;object-fit:cover;display:block}.barcode-reader #bcScannerHost{min-height:240px}.barcode-reader #bcScannerHost video{width:100%!important;object-fit:cover}
 .barcode-reader:after{content:'';position:absolute;inset:24% 10%;border:2px solid #d7ae65;border-radius:12px;pointer-events:none}
 .barcode-reader[hidden]{display:none!important}
 .barcode-status{color:#5d776a;font-size:12px;line-height:1.7;margin:10px 0}
@@ -97,7 +97,7 @@
 <h2>▥ مسح الباركود وإدارة الأصناف</h2><p class="help">امسح باركود الصنف أو أدخل رقمه للبحث. بيانات الأصناف محفوظة على هذا الجهاز، منفصلة عن جرد الصندوق اليومي.</p>
 <div class="barcode-lookup"><div class="field"><label for="bcQuery">رقم الباركود</label><input id="bcQuery" inputmode="numeric" autocomplete="off" placeholder="امسح الباركود أو اكتب الرقم" /></div><button class="btn main" id="bcFind" type="button">بحث عن الصنف</button></div>
 <div class="barcode-actions"><button class="btn soft" id="bcCamera" type="button">📷 تشغيل الكاميرا</button><button class="btn" id="bcStop" type="button" hidden>إيقاف الكاميرا</button><button class="btn" id="bcNew" type="button">＋ صنف جديد</button></div>
-<div class="barcode-reader" id="bcReader" hidden><video id="bcVideo" autoplay muted playsinline></video></div>
+<div class="barcode-reader" id="bcReader" hidden><div id="bcScannerHost"></div></div><input id="bcCameraFallback" type="file" accept="image/*" capture="environment" style="display:none" aria-label="تصوير باركود"/>
 <div class="barcode-status" id="bcMessage" role="status">الكاميرا تتطلب HTTPS وإذن الوصول. إذا لم يدعم هاتفك المسح التلقائي، يمكنك إدخال الرقم يدوياً.</div>
 <div class="barcode-form"><div class="field full"><label for="bcName">اسم المنتج</label><input id="bcName" maxlength="120" placeholder="اسم الصنف" /></div><div class="field"><label for="bcCode">الباركود</label><input id="bcCode" inputmode="numeric" maxlength="80" placeholder="رقم الباركود" /></div><div class="field"><label for="bcPrice">سعر البيع (د.أ)</label><input id="bcPrice" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.000" /></div><div class="field"><label for="bcQty">الكمية الحالية</label><input id="bcQty" type="number" inputmode="numeric" min="0" step="1" placeholder="0" /></div><div class="field"><label for="bcCount">الجرد الفعلي (اختياري)</label><input id="bcCount" type="number" inputmode="numeric" min="0" step="1" placeholder="كمية الجرد الجديدة" /></div><div class="full barcode-actions"><button class="btn main" id="bcSave" type="button">💾 حفظ الصنف</button><button class="btn" id="bcApplyCount" type="button">اعتماد كمية الجرد</button><button class="btn danger" id="bcDelete" type="button">حذف الصنف</button></div></div>
 <div class="section-head" style="margin-top:20px"><h2>الأصناف المسجلة</h2><small id="bcTotal">0 صنف</small></div><div class="field"><label for="bcFilter">بحث بالاسم أو الباركود</label><input id="bcFilter" placeholder="اكتب اسم الصنف أو رقم الباركود" /></div>
@@ -194,11 +194,58 @@ function bcRender(){const body=$('bcRows');body.replaceChildren();const q=$('bcF
 function bcSave(){const code=$('bcCode').value.trim(),name=$('bcName').value.trim(),price=Number($('bcPrice').value),qty=Number($('bcQty').value);if(!code||!name){bcMsg('رقم الباركود واسم المنتج مطلوبان');return}if(!Number.isFinite(price)||price<0||!Number.isSafeInteger(qty)||qty<0){bcMsg('يرجى إدخال سعر صالح وكمية صحيحة غير سالبة');return}if(bcPrevious&&bcPrevious!==code&&bcProducts[code]){bcMsg('الباركود الجديد مسجل لصنف آخر');return}const next={...bcProducts};if(bcPrevious&&bcPrevious!==code)delete next[bcPrevious];next[code]={code,name,price,qty};const prev=bcProducts;bcProducts=next;if(!bcStore()){bcProducts=prev;return}bcPrevious=code;$('bcQuery').value=code;bcRender();bcMsg('✓ تم حفظ '+name+' بنجاح على هذا الجهاز');toast('تم حفظ الصنف')}
 function bcCount(){if(!$('bcCount').value.trim()){bcMsg('أدخل الكمية الفعلية في حقل الجرد أولاً');return}const code=$('bcCode').value.trim(),qty=Number($('bcCount').value);if(!bcProducts[code]){bcMsg('احفظ الصنف أولاً قبل اعتماد الجرد');return}if(!Number.isSafeInteger(qty)||qty<0){bcMsg('الكمية الفعلية يجب أن تكون عدداً صحيحاً غير سالب');return}const old=bcProducts[code].qty;if(!confirm('تعديل كمية '+bcProducts[code].name+' من '+old+' إلى '+qty+'؟'))return;bcProducts[code].qty=qty;if(!bcStore()){bcProducts[code].qty=old;return}$('bcQty').value=qty;$('bcCount').value='';bcRender();bcMsg('✓ تم اعتماد الجرد: '+qty+' قطعة (الفرق '+(qty-old)+')')}
 function bcDelete(){const code=$('bcCode').value.trim();if(!bcProducts[code]){bcMsg('لا يوجد صنف محفوظ للحذف');return}if(!confirm('حذف الصنف '+bcProducts[code].name+' نهائياً؟'))return;const old=bcProducts[code];delete bcProducts[code];if(!bcStore()){bcProducts[code]=old;return}bcClear();bcRender();toast('تم حذف الصنف')}
-function bcStop(){bcActive=false;const video=$('bcVideo');try{video.pause()}catch{}if(bcStream){for(const track of bcStream.getTracks())track.stop();bcStream=null}video.srcObject=null;$('bcReader').hidden=true;$('bcStop').hidden=true;$('bcCamera').hidden=false}
-async function bcStart(){if(bcActive)return;if(!window.isSecureContext){bcMsg('لفتح الكاميرا يلزم استخدام رابط HTTPS آمن. يمكنك كتابة رقم الباركود الآن.');return}if(!navigator.mediaDevices?.getUserMedia){bcMsg('المتصفح لا يدعم الوصول للكاميرا، استخدم الإدخال اليدوي.');return}if(!('BarcodeDetector' in window)){bcMsg('المتصفح لا يدعم قارئ الباركود التلقائي حالياً. استخدم خانة الباركود اليدوية، أو متصفحاً يدعم BarcodeDetector.');return}
-try{bcDetector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code']});bcStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});bcActive=true;const video=$('bcVideo');video.srcObject=bcStream;await video.play();$('bcReader').hidden=false;$('bcStop').hidden=false;$('bcCamera').hidden=true;bcMsg('وجّه الكاميرا إلى الباركود حتى تتم قراءته تلقائياً.');requestAnimationFrame(bcScan)}catch(err){bcStop();bcMsg('تعذّر تشغيل الكاميرا: '+(err?.name==='NotAllowedError'?'اسمح للمتصفح باستخدام الكاميرا':err?.message||'خطأ غير معروف'))}}
-async function bcScan(now){if(!bcActive)return;if(now-bcLastFrame<250){requestAnimationFrame(bcScan);return}bcLastFrame=now;try{const video=$('bcVideo');if(video.readyState>=2){const found=await bcDetector.detect(video);if(!bcActive)return;if(found.length&&found[0].rawValue){const value=String(found[0].rawValue).trim();bcStop();$('bcQuery').value=value;bcOpen(value);return}}}catch{}if(bcActive)requestAnimationFrame(bcScan)}
-$('bcFind').addEventListener('click',bcFind);$('bcQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bcFind()}});$('bcNew').addEventListener('click',bcClear);$('bcSave').addEventListener('click',bcSave);$('bcApplyCount').addEventListener('click',bcCount);$('bcDelete').addEventListener('click',bcDelete);$('bcFilter').addEventListener('input',bcRender);$('bcCamera').addEventListener('click',bcStart);$('bcStop').addEventListener('click',bcStop);window.addEventListener('pagehide',bcStop);document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop()});bcRender();
+let bcScanner=null,bcScannerStarting=false,bcScanHandled=false;
+function bcLoadScannerLib(){
+ if(window.Html5Qrcode)return Promise.resolve();
+ if(window.bcLibraryPromise)return window.bcLibraryPromise;
+ const urls=['https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js','https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js'];
+ window.bcLibraryPromise=new Promise((resolve,reject)=>{
+  const load=(i)=>{if(i>=urls.length){reject(new Error('تعذر تحميل قارئ الباركود'));return}
+   const script=document.createElement('script');script.src=urls[i];script.async=true;
+   script.onload=()=>window.Html5Qrcode?resolve():load(i+1);
+   script.onerror=()=>{script.remove();load(i+1)};
+   document.head.appendChild(script);
+  };load(0);
+ }).catch(err=>{window.bcLibraryPromise=null;throw err});
+ return window.bcLibraryPromise;
+}
+async function bcStop(){
+ bcActive=false;bcScannerStarting=false;
+ const scanner=bcScanner;bcScanner=null;
+ if(scanner){try{await scanner.stop()}catch(e){}try{scanner.clear()}catch(e){}}
+ $('bcReader').hidden=true;$('bcStop').hidden=true;$('bcCamera').hidden=false;
+}
+async function bcStart(){
+ if(bcActive||bcScannerStarting)return;
+ if(!window.isSecureContext){bcMsg('يلزم فتح الموقع باستخدام HTTPS.');return}
+ if(!navigator.mediaDevices?.getUserMedia){bcMsg('المتصفح لا يسمح بالكاميرا. افتح الرابط في Safari أو Chrome، أو أدخل الباركود يدوياً.');return}
+ bcScannerStarting=true;bcScanHandled=false;
+ $('bcReader').hidden=false;$('bcStop').hidden=false;$('bcCamera').hidden=true;
+ bcMsg('جاري تشغيل الكاميرا... إذا طلب المتصفح الإذن، اختر سماح.');
+ try{
+  await bcLoadScannerLib();
+  if(!bcScannerStarting)return;
+  const scan=new Html5Qrcode('bcScannerHost',{verbose:false,formatsToSupport:[
+    Html5QrcodeSupportedFormats.EAN_13,Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.UPC_A,Html5QrcodeSupportedFormats.UPC_E,
+    Html5QrcodeSupportedFormats.CODE_128,Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.ITF,Html5QrcodeSupportedFormats.QR_CODE
+  ]});
+  bcScanner=scan;
+  await scan.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>({width:Math.max(120,Math.min(width-24,320)),height:Math.max(100,Math.min(height-24,200))})},
+   (value)=>{if(bcScanHandled)return;bcScanHandled=true;const code=String(value||'').trim();if(!code)return;bcStop();$('bcQuery').value=code;bcOpen(code);},
+   ()=>{});
+  if(!bcScannerStarting){await bcStop();return}
+  bcActive=true;bcMsg('الكاميرا شغالة. وجّهها إلى الباركود، وسيظهر الصنف تلقائياً.');
+ }catch(err){
+  await bcStop();
+  const msg=String(err?.name||'')+' '+String(err?.message||err||'');
+  if(/NotAllowed|Permission|denied|مرفوض/i.test(msg))bcMsg('تم رفض إذن الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات Safari أو Chrome ثم أعد المحاولة.');
+  else if(/NotFound|DevicesNotFound/i.test(msg))bcMsg('لم يتم العثور على كاميرا على الجهاز.');
+  else bcMsg('تعذّر تشغيل الماسح: '+msg.slice(0,160)+' — يمكنك إدخال الباركود يدوياً.');
+ }
+}
+$('bcFind').addEventListener('click',bcFind);$('bcQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();bcFind()}});$('bcNew').addEventListener('click',bcClear);$('bcSave').addEventListener('click',bcSave);$('bcApplyCount').addEventListener('click',bcCount);$('bcDelete').addEventListener('click',bcDelete);$('bcFilter').addEventListener('input',bcRender);$('bcCamera').addEventListener('click',bcStart);$('bcStop').addEventListener('click',bcStop);window.addEventListener('pagehide',()=>{bcStop()});document.addEventListener('visibilitychange',()=>{if(document.hidden)bcStop()});bcRender();
 
 load(currentDate); // Do not create or overwrite any existing day on initial page load.
 status(storageWrite('__tilal_storage_test__','ok')); // Test storage without touching business data.
